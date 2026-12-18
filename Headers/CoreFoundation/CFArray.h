@@ -30,6 +30,7 @@
 
 #include <CoreFoundation/CFBase.h>
 
+CF_IMPLICIT_BRIDGING_ENABLED
 CF_EXTERN_C_BEGIN
 /** \ingroup CFArrayRef
     \brief Reference to an immutable array object.
@@ -188,4 +189,5 @@ CFArraySortValues (CFMutableArrayRef theArray, CFRange range,
 /** \} */
 
 CF_EXTERN_C_END
+CF_IMPLICIT_BRIDGING_DISABLED
 #endif /* __COREFOUNDATION_CFARRAY_H__ */

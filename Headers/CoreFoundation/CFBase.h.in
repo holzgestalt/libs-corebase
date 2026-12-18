@@ -278,6 +278,23 @@ CF_EXPORT const double kCFCoreFoundationVersionNumber;
 #define CF_RETURNS_NOT_RETAINED
 #endif
 
+/* Between CF_IMPLICIT_BRIDGING_ENABLED and CF_IMPLICIT_BRIDGING_DISABLED,
+ * ARC passes Objective-C objects to the functions' void * and CF type
+ * parameters, and takes their results back, without a __bridge cast, as
+ * with Apple's CoreFoundation.  A function whose name contains Create or
+ * Copy returns a retained result; the others don't.  No header may be
+ * included between the two.
+ */
+#if !defined(CF_IMPLICIT_BRIDGING_ENABLED)
+#if __has_feature(arc_cf_code_audited)
+#define CF_IMPLICIT_BRIDGING_ENABLED _Pragma("clang arc_cf_code_audited begin")
+#define CF_IMPLICIT_BRIDGING_DISABLED _Pragma("clang arc_cf_code_audited end")
+#else
+#define CF_IMPLICIT_BRIDGING_ENABLED
+#define CF_IMPLICIT_BRIDGING_DISABLED
+#endif
+#endif
+
 /** \ingroup CFPropertyListRef
  */
 typedef CFTypeRef CFPropertyListRef;
