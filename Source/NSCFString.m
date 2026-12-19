@@ -535,13 +535,23 @@ static NSStringEncoding *nsencodings = NULL;
 @implementation NSMutableString (CoreBaseAdditions)
 - (void) _cfTrimWhitespace
 {
-  NSString* trimmed;
+  /* Delete the whitespace instead of setting a trimmed string: this may be
+     the -mutableString of an attributed string, which has to keep the
+     attributes of the remaining characters. */
+  NSCharacterSet *space = [NSCharacterSet whitespaceAndNewlineCharacterSet];
+  NSUInteger end = [self length];
+  NSUInteger start = 0;
 
-  trimmed = [self stringByTrimmingCharactersInSet:
-                  [NSCharacterSet whitespaceAndNewlineCharacterSet]];
+  while (end > 0 && [space characterIsMember: [self characterAtIndex: end - 1]])
+    end--;
+  if (end < [self length])
+    [self deleteCharactersInRange: NSMakeRange (end, [self length] - end)];
 
-  [self setString: trimmed];
-  [trimmed release];
+  while (start < end
+    && [space characterIsMember: [self characterAtIndex: start]])
+    start++;
+  if (start > 0)
+    [self deleteCharactersInRange: NSMakeRange (0, start)];
 }
 
 @end

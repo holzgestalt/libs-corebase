@@ -3,6 +3,7 @@
  * with non-CF objects
  */
 
+#import <Foundation/NSAttributedString.h>
 #import <Foundation/NSString.h>
 #include <string.h>
 #include "CoreFoundation/CFString.h"
@@ -10,6 +11,7 @@
 
 void testCaseTransformations(void);
 void testWhitespace(void);
+void testWhitespaceInAttributedString(void);
 void testPointerAccess(void);
 void testAppend(void);
 void testPad(void);
@@ -21,6 +23,7 @@ int main(void)
 	testEquals();
 	testCaseTransformations();
 	testWhitespace();
+	testWhitespaceInAttributedString();
 	testPointerAccess();
 	testAppend();
 	testPad();
@@ -57,6 +60,23 @@ void testWhitespace(void)
 	CFStringTrimWhitespace((CFMutableStringRef) str);
 
 	PASS_CF([str isEqual: @"Hello\tworld"], "CFStringTrimWhitespace works");
+	[str release];
+}
+
+void testWhitespaceInAttributedString(void)
+{
+	NSMutableAttributedString* str = [[NSMutableAttributedString alloc]
+		initWithString: @" \nab "];
+
+	[str addAttribute: @"k" value: @"a" range: NSMakeRange(2, 1)];
+	[str addAttribute: @"k" value: @"b" range: NSMakeRange(3, 1)];
+	CFStringTrimWhitespace((CFMutableStringRef) [str mutableString]);
+
+	PASS_CF([[str string] isEqual: @"ab"],
+		"CFStringTrimWhitespace trims an attributed string");
+	PASS_CF([[str attribute: @"k" atIndex: 0 effectiveRange: NULL] isEqual: @"a"]
+		&& [[str attribute: @"k" atIndex: 1 effectiveRange: NULL] isEqual: @"b"],
+		"CFStringTrimWhitespace keeps the attributes");
 	[str release];
 }
 
