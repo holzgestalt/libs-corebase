@@ -29,6 +29,7 @@
 #include "CoreFoundation/CFDictionary.h"
 #include "CoreFoundation/CFString.h"
 #include "GSPrivate.h"
+#include "GSObjCRuntime.h"
 
 #if defined(HAVE_UNICODE_USET_H)
 #include <unicode/uset.h>
@@ -324,6 +325,10 @@ CFCharacterSetCreateBitmapRepresentation (CFAllocatorRef alloc,
 Boolean
 CFCharacterSetIsCharacterMember (CFCharacterSetRef set, UniChar c)
 {
+  /* An NSCharacterSet of base's, which isn't bridged to CFCharacterSet. */
+  CF_OBJC_FUNCDISPATCHV (_kCFCharacterSetTypeID, Boolean, set,
+                         "characterIsMember:", c);
+
   return (Boolean)uset_contains (set->_uset, (UChar32)c);
 }
 
@@ -353,6 +358,9 @@ CFCharacterSetHasMemberInPlane (CFCharacterSetRef set, CFIndex plane)
 Boolean
 CFCharacterSetIsLongCharacterMember (CFCharacterSetRef set, UTF32Char c)
 {
+  CF_OBJC_FUNCDISPATCHV (_kCFCharacterSetTypeID, Boolean, set,
+                         "longCharacterIsMember:", c);
+
   return (Boolean)uset_contains (set->_uset, (UChar32)c);
 }
 
