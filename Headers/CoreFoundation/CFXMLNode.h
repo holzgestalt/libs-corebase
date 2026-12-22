@@ -33,6 +33,7 @@
 #include <CoreFoundation/CFTree.h>
 #include <CoreFoundation/CFURL.h>
 
+CF_IMPLICIT_BRIDGING_ENABLED
 CF_EXTERN_C_BEGIN
 /** \defgroup CFXMLNodeRef CFXMLNode Reference (deprecated)
     \{
@@ -176,4 +177,5 @@ CF_EXPORT CFXMLNodeRef CFXMLTreeGetNode (CFXMLTreeRef xmlTree);
 /** \} */
 
 CF_EXTERN_C_END
+CF_IMPLICIT_BRIDGING_DISABLED
 #endif /* __CFCOREFOUNDATION_CFXMLNODE_H__ */

@@ -29,6 +29,7 @@
 
 #include <CoreFoundation/CFBase.h>
 
+CF_IMPLICIT_BRIDGING_ENABLED
 CF_EXTERN_C_BEGIN
 /** \defgroup CFUUIDRef CFUUID Reference
     \{
@@ -98,4 +99,5 @@ CF_EXPORT CFTypeID CFUUIDGetTypeID (void);
 /** \} */
 
 CF_EXTERN_C_END
+CF_IMPLICIT_BRIDGING_DISABLED
 #endif /* __COREFOUNDATION_CFUUID_H__ */

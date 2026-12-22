@@ -29,6 +29,7 @@
 
 #include <CoreFoundation/CFBase.h>
 
+CF_IMPLICIT_BRIDGING_ENABLED
 CF_EXTERN_C_BEGIN
 
 /** \defgroup CFBinaryHeapRef CFBinaryHeap Reference
@@ -116,6 +117,7 @@ CFBinaryHeapGetTypeID (void);
 /** \} */
 
 CF_EXTERN_C_END
+CF_IMPLICIT_BRIDGING_DISABLED
 
 #endif /* __COREFOUNDATION_CFBINARYHEAP_H__ */
 

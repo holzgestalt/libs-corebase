@@ -34,6 +34,7 @@
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_3, GS_API_LATEST)
 
+CF_IMPLICIT_BRIDGING_ENABLED
 CF_EXTERN_C_BEGIN
 
 /** \defgroup CFNumberFormatterRef CFNUmberFormatter Reference
@@ -205,6 +206,7 @@ CFNumberFormatterGetTypeID (void);
 /** \} */
 
 CF_EXTERN_C_END
+CF_IMPLICIT_BRIDGING_DISABLED
 
 #endif /* MAC_OS_X_VERSION_10_3 */
 

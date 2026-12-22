@@ -63,10 +63,12 @@ enum
 };
 #endif
 
+CF_IMPLICIT_BRIDGING_ENABLED
 CF_EXPORT CFPropertyListRef
 CFPropertyListCreateDeepCopy (CFAllocatorRef allocator,
                               CFPropertyListRef propertyList,
                               CFOptionFlags mutabilityOption);
+CF_IMPLICIT_BRIDGING_DISABLED
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_6, GS_API_LATEST)
 CF_EXPORT CFDataRef
@@ -95,8 +97,10 @@ CFPropertyListWrite (CFPropertyListRef propertyList, CFWriteStreamRef stream,
 #endif
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_2, GS_API_LATEST)
+CF_IMPLICIT_BRIDGING_ENABLED
 CF_EXPORT Boolean
 CFPropertyListIsValid (CFPropertyListRef plist, CFPropertyListFormat format);
+CF_IMPLICIT_BRIDGING_DISABLED
 #endif
 
 /* The following function are marked as obsolete as of 10.6 */

@@ -33,6 +33,7 @@
 #include <CoreFoundation/CFError.h>
 #include <GNUstepBase/GSBlocks.h>
 
+CF_IMPLICIT_BRIDGING_ENABLED
 CF_EXTERN_C_BEGIN
 /** \ingroup CFRunLoopRef */
 typedef struct __CFRunLoop *CFRunLoopRef;
@@ -350,4 +351,5 @@ CF_EXPORT CFTypeID CFRunLoopTimerGetTypeID (void);
 /** \} */
 
 CF_EXTERN_C_END
+CF_IMPLICIT_BRIDGING_DISABLED
 #endif /* __COREFOUNDATION_CFRUNLOOP_H__ */

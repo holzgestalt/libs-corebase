@@ -44,6 +44,8 @@ typedef SOCKET CFSocketNativeHandle;
 typedef int CFSocketNativeHandle;
 #endif
 
+CF_IMPLICIT_BRIDGING_ENABLED
+
 typedef struct CFSocketContext CFSocketContext;
 struct CFSocketContext
 {
@@ -235,5 +237,6 @@ CFSocketUnregister (const CFSocketSignature * nameServerSignature,
                     CFTimeInterval timeout, CFStringRef name);
 /** \} */
 
+CF_IMPLICIT_BRIDGING_DISABLED
 CF_EXTERN_C_END
 #endif /* __COREFOUNDATION_CFSOCKET_H__ */

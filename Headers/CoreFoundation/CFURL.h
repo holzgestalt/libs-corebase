@@ -33,6 +33,7 @@
 #include <CoreFoundation/CFError.h>
 #include <CoreFoundation/CFString.h>
 
+CF_IMPLICIT_BRIDGING_ENABLED
 CF_EXTERN_C_BEGIN
 /** \defgroup CFURLRef CFURL Reference
     \{
@@ -227,12 +228,14 @@ CFURLCreateAbsoluteURLWithBytes (CFAllocatorRef alloc,
 #endif
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_6, GS_API_LATEST)
+CF_IMPLICIT_BRIDGING_DISABLED
 CF_EXPORT CFURLRef
 CFURLCreateByResolvingBookmarkData (CFAllocatorRef alloc, CFDataRef bookmark,
                                     CFURLBookmarkResolutionOptions options,
                                     CFURLRef relativeToURL,
                                     CFArrayRef resourcePropertiesToInclude,
                                     Boolean * isStale, CFErrorRef * error);
+CF_IMPLICIT_BRIDGING_ENABLED
 #endif
 
 CF_EXPORT CFURLRef
@@ -251,6 +254,7 @@ CF_EXPORT CFURLRef
 CFURLCreateCopyDeletingPathExtension (CFAllocatorRef alloc, CFURLRef url);
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_6, GS_API_LATEST)
+CF_IMPLICIT_BRIDGING_DISABLED
 CF_EXPORT CFURLRef
 CFURLCreateFilePathURL (CFAllocatorRef allocator, CFURLRef url,
                         CFErrorRef * error);
@@ -258,6 +262,7 @@ CFURLCreateFilePathURL (CFAllocatorRef allocator, CFURLRef url,
 CF_EXPORT CFURLRef
 CFURLCreateFileReferenceURL (CFAllocatorRef allocator, CFURLRef url,
                              CFErrorRef * error);
+CF_IMPLICIT_BRIDGING_ENABLED
 #endif
 
 CF_EXPORT CFURLRef
@@ -393,9 +398,13 @@ CF_EXPORT CFRange
 CFURLGetByteRangeForComponent (CFURLRef url, CFURLComponentType comp,
                                CFRange * rangeIncludingSeparators);
 
+CF_IMPLICIT_BRIDGING_DISABLED
 CF_EXPORT Boolean CFURLResourceIsReachable (CFURLRef url, CFErrorRef * error);
+CF_IMPLICIT_BRIDGING_ENABLED
 #endif
 /** \} */
+
+CF_IMPLICIT_BRIDGING_DISABLED
 
 /** \name Getting and Setting File System Resource Properties
     \{

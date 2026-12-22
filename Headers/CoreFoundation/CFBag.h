@@ -29,6 +29,7 @@
 
 #include <CoreFoundation/CFBase.h>
 
+CF_IMPLICIT_BRIDGING_ENABLED
 CF_EXTERN_C_BEGIN
 /** \ingroup CFBagRef */
 typedef const struct __CFBag *CFBagRef;
@@ -135,4 +136,5 @@ CF_EXPORT void CFBagSetValue (CFMutableBagRef bag, const void *value);
 /** \} */
 
 CF_EXTERN_C_END
+CF_IMPLICIT_BRIDGING_DISABLED
 #endif /* __COREFOUNDATION_CFBAG_H__ */

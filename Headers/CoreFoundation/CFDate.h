@@ -29,6 +29,7 @@
 
 #include <CoreFoundation/CFBase.h>
 
+CF_IMPLICIT_BRIDGING_ENABLED
 CF_EXTERN_C_BEGIN
 
 /** \ingroup CFDateRef */
@@ -86,6 +87,8 @@ CF_EXPORT const CFTimeInterval kCFAbsoluteTimeIntervalSince1970;
 CF_EXPORT const CFTimeInterval kCFAbsoluteTimeIntervalSince1904;
 /** \} */
 
+CF_IMPLICIT_BRIDGING_DISABLED
+
 /** \name Time Utilities Functions
     \{
  */
@@ -93,7 +96,9 @@ CF_EXPORT CFAbsoluteTime
 CFAbsoluteTimeAddGregorianUnits (CFAbsoluteTime at, CFTimeZoneRef tz,
                                  CFGregorianUnits units);
 
+CF_IMPLICIT_BRIDGING_ENABLED
 CF_EXPORT CFAbsoluteTime CFAbsoluteTimeGetCurrent (void);
+CF_IMPLICIT_BRIDGING_DISABLED
 
 CF_EXPORT SInt32
 CFAbsoluteTimeGetDayOfWeek (CFAbsoluteTime at, CFTimeZoneRef tz);
@@ -118,6 +123,7 @@ CFGregorianDateGetAbsoluteTime (CFGregorianDate gdate, CFTimeZoneRef tz);
 
 CF_EXPORT Boolean
 CFGregorianDateIsValid (CFGregorianDate gdate, CFOptionFlags unitFlags);
+CF_IMPLICIT_BRIDGING_ENABLED
 /** \} */
 /** \} */
 
@@ -142,4 +148,5 @@ CF_EXPORT CFTypeID CFDateGetTypeID (void);
 /** \} */
 
 CF_EXTERN_C_END
+CF_IMPLICIT_BRIDGING_DISABLED
 #endif /* __COREFOUNDATION_CFDATE_H__ */

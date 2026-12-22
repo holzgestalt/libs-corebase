@@ -29,6 +29,7 @@
 
 #include <CoreFoundation/CFBase.h>
 
+CF_IMPLICIT_BRIDGING_ENABLED
 CF_EXTERN_C_BEGIN
 /** \ingroup CFSetRef */
 typedef const struct __CFSet *CFSetRef;
@@ -132,5 +133,6 @@ CF_EXPORT void CFSetSetValue (CFMutableSetRef set, const void *value);
 /** \} */
 
 CF_EXTERN_C_END
+CF_IMPLICIT_BRIDGING_DISABLED
 #endif /* __COREFOUNDATION_CFSET_H__ */
 

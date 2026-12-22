@@ -36,6 +36,7 @@
 
 #include <stdarg.h>
 
+CF_IMPLICIT_BRIDGING_ENABLED
 CF_EXTERN_C_BEGIN
 
 /** \defgroup CFStringRef CFString Reference
@@ -582,6 +583,7 @@ CFStringGetCharacterFromInlineBuffer (CFStringInlineBuffer *buf, CFIndex idx)
 /** \} */
 
 CF_EXTERN_C_END
+CF_IMPLICIT_BRIDGING_DISABLED
 
 #endif /* __COREFOUNDATION_CFSTRING_H__ */
 

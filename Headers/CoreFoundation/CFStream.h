@@ -33,6 +33,7 @@
 #include <CoreFoundation/CFSocket.h>
 #include <CoreFoundation/CFURL.h>
 
+CF_IMPLICIT_BRIDGING_ENABLED
 CF_EXTERN_C_BEGIN
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_1, GS_API_LATEST)
 /** \ingroup CFWriteStreamRef */
@@ -102,6 +103,8 @@ typedef enum
   kCFStreamEventEndEncountered = 16
 } CFStreamEventType;
 
+CF_IMPLICIT_BRIDGING_DISABLED
+
 /** \name NSStream functions
     \{
  */
@@ -125,6 +128,8 @@ CFStreamCreateBoundPair (CFAllocatorRef alloc, CFReadStreamRef * readStream,
                          CFIndex transferBufferSize);
 #endif
 /** \} */
+
+CF_IMPLICIT_BRIDGING_ENABLED
 /** \} */
 
 /** \defgroup CFWriteStreamRef CFWriteStream Reference 
@@ -309,4 +314,5 @@ CF_EXPORT CFErrorRef CFReadStreamCopyError (CFReadStreamRef stream);
 #endif /* MAC_OS_X_VERSION_10_1 */
 
 CF_EXTERN_C_END
+CF_IMPLICIT_BRIDGING_DISABLED
 #endif /* __COREFOUNDATION_CFSTREAM_H__ */

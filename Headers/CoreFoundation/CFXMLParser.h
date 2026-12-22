@@ -34,6 +34,7 @@
 #include <CoreFoundation/CFURL.h>
 #include <CoreFoundation/CFXMLNode.h>
 
+CF_IMPLICIT_BRIDGING_ENABLED
 CF_EXTERN_C_BEGIN
 /** \defgroup CFXMLParserRef CFXMLParser Reference (deprecated)
     \{
@@ -205,4 +206,5 @@ CFDataRef (*CFXMLParserResolveExternalEntityCallBack)
 /** \} */
 
 CF_EXTERN_C_END
+CF_IMPLICIT_BRIDGING_DISABLED
 #endif /* __CFCOREFOUNDATION_CFXMLPARSER_H__ */

@@ -30,6 +30,7 @@
 #include <CoreFoundation/CFBase.h>
 #include <CoreFoundation/CFData.h>
 
+CF_IMPLICIT_BRIDGING_ENABLED
 CF_EXTERN_C_BEGIN
 
 /** \ingroup CFCharacterSetRef */
@@ -168,6 +169,7 @@ CFCharacterSetUnion (CFMutableCharacterSetRef set, CFCharacterSetRef otherSet);
 /** \} */
 
 CF_EXTERN_C_END
+CF_IMPLICIT_BRIDGING_DISABLED
 
 #endif /* __COREFOUNDATION_CFCHARACTERSET_H__ */
 

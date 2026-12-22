@@ -30,6 +30,7 @@
 #include <CoreFoundation/CFBase.h>
 #include <CoreFoundation/CFDictionary.h>
 
+CF_IMPLICIT_BRIDGING_ENABLED
 CF_EXTERN_C_BEGIN
 /** \ingroup CFAttributedStringRef */
 typedef const struct __CFAttributedString *CFAttributedStringRef;
@@ -144,4 +145,5 @@ CFAttributedStringSetAttributes (CFMutableAttributedStringRef str,
 /** \} */
 
 CF_EXTERN_C_END
+CF_IMPLICIT_BRIDGING_DISABLED
 #endif /* __COREFOUNDATION_CFATTRIBUTEDSTIRNG_H__ */

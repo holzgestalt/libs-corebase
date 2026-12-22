@@ -32,6 +32,7 @@
 #include <CoreFoundation/CFDictionary.h>
 #include <CoreFoundation/CFError.h>
 
+CF_IMPLICIT_BRIDGING_ENABLED
 CF_EXTERN_C_BEGIN
 
 typedef const struct __CFBundle *CFBundleRef;
@@ -91,6 +92,7 @@ CF_EXPORT const CFStringRef kCFBundleNameKey;
 CF_EXPORT const CFStringRef kCFBundleLocalizationsKey;
 
 CF_EXTERN_C_END
+CF_IMPLICIT_BRIDGING_DISABLED
 
 #endif /* __COREFOUNDATION_CFBUNDLE__ */
 

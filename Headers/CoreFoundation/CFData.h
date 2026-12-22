@@ -29,6 +29,7 @@
 
 #include <CoreFoundation/CFBase.h>
 
+CF_IMPLICIT_BRIDGING_ENABLED
 CF_EXTERN_C_BEGIN
 /** \ingroup CFDataRef */
 typedef const struct __CFData *CFDataRef;
@@ -111,4 +112,5 @@ CF_EXPORT void CFDataSetLength (CFMutableDataRef theData, CFIndex length);
 /** \} */
 
 CF_EXTERN_C_END
+CF_IMPLICIT_BRIDGING_DISABLED
 #endif /* __COREFOUNDATION_CFDATA_H__ */

@@ -34,6 +34,7 @@
 #include <CoreFoundation/CFDictionary.h>
 #include <CoreFoundation/CFLocale.h>
 
+CF_IMPLICIT_BRIDGING_ENABLED
 CF_EXTERN_C_BEGIN
 
 /** \defgroup CFTimeZoneRef CFTimeZone Reference
@@ -117,6 +118,7 @@ CFTimeZoneGetNextDaylightSavingTimeTransition (CFTimeZoneRef tz,
 /** \} */
 
 CF_EXTERN_C_END
+CF_IMPLICIT_BRIDGING_DISABLED
 
 #endif /* __COREFOUNDATION_CFTIMEZONE__ */
 
