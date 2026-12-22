@@ -6,3 +6,4 @@ CFBase.h
 Source/GNUmakefile
 Tests/*/GNUmakefile
 *.tmp
+.DS_Store
