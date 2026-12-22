@@ -27,6 +27,7 @@
 #include "GSObjCRuntime.h"
 
 /* Need the next few includes so we can initialize the string constants */
+#include "CoreFoundation/CFBundle.h"
 #include "CoreFoundation/CFError.h"
 #include "CoreFoundation/CFDateFormatter.h"
 #include "CoreFoundation/CFLocale.h"
@@ -46,6 +47,14 @@ void CFConstantStringInitialize (void)
   CFTypeID _kCFStringTypeID;
 
   _kCFStringTypeID = CFStringGetTypeID ();
+
+  /* Constants defined in CFBundle.h */
+  GSRuntimeConstantInit (kCFBundleInfoDictionaryVersionKey, _kCFStringTypeID);
+  GSRuntimeConstantInit (kCFBundleExecutableKey, _kCFStringTypeID);
+  GSRuntimeConstantInit (kCFBundleIdentifierKey, _kCFStringTypeID);
+  GSRuntimeConstantInit (kCFBundleVersionKey, _kCFStringTypeID);
+  GSRuntimeConstantInit (kCFBundleNameKey, _kCFStringTypeID);
+  GSRuntimeConstantInit (kCFBundleLocalizationsKey, _kCFStringTypeID);
 
   /* Constants defined in CFError.h */
   GSRuntimeConstantInit (kCFErrorDomainPOSIX, _kCFStringTypeID);
