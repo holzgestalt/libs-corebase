@@ -351,10 +351,12 @@ static NSStringEncoding *nsencodings = NULL;
 - (NSData*) dataUsingEncoding: (NSStringEncoding) encoding
          allowLossyConversion: (BOOL) flag
 {
-  CFStringEncoding enc = CFStringConvertEncodingToNSStringEncoding (encoding);
-  return (NSData*)CFStringCreateExternalRepresentation (NULL,
-                                                        (CFStringRef) self,
-                                                        enc, flag ? '?' : 0);
+  CFStringEncoding enc = CFStringConvertNSStringEncodingToEncoding (encoding);
+  CFDataRef data = CFStringCreateExternalRepresentation (NULL,
+                                                         (CFStringRef) self,
+                                                         enc, flag ? '?' : 0);
+
+  return (NSData*)AUTORELEASE((NSData *) data);
 }
 
 

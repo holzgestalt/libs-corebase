@@ -800,7 +800,16 @@ CFStringGetBytes (CFStringRef str, CFRange range, CFStringEncoding enc,
       const char *sCString;
 
       sCString = CFStringGetCStringPtr (str, kCFStringEncodingASCII);
-      if (sCString)
+      if (sCString && buffer == NULL)
+        {
+          /* No buffer: count what would be converted, which is how
+             CFStringCreateExternalRepresentation sizes its buffer. */
+          converted = range.length;
+          if (usedBufLen)
+            *usedBufLen = converted;
+          return converted;
+        }
+      else if (sCString)
         {
           sCString += range.location;
           converted = range.length > maxBufLen ? maxBufLen : range.length;
