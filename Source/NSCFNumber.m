@@ -29,6 +29,7 @@
 
 #include "NSCFType.h"
 #include "CoreFoundation/CFNumber.h"
+#include <limits.h>
 
 @interface NSCFNumber : NSNumber
 NSCFTYPE_VARS
@@ -186,6 +187,65 @@ NSCFTYPE_VARS
   unsigned short value;
   CFNumberGetValue((CFNumberRef)self, kCFNumberShortType, &value);
   return value;
+}
+
+/* NSNumber leaves these to its subclasses too. NSInteger is a long. */
+- (NSInteger) integerValue
+{
+  long value;
+  CFNumberGetValue((CFNumberRef)self, kCFNumberLongType, &value);
+  return (NSInteger)value;
+}
+
+- (NSUInteger) unsignedIntegerValue
+{
+  long value;
+  CFNumberGetValue((CFNumberRef)self, kCFNumberLongType, &value);
+  return (NSUInteger)value;
+}
+
+- (void) getValue: (void *)value
+{
+  CFNumberGetValue((CFNumberRef)self, CFNumberGetType((CFNumberRef)self),
+                   value);
+}
+
+static BOOL
+isFloatType(const char *type)
+{
+  return type != NULL && (*type == 'f' || *type == 'd');
+}
+
+/* The other number need not be a CFNumber, so compare by value: as
+   doubles where either is a floating point number, else as integers. */
+- (NSComparisonResult) compare: (NSNumber *)aNumber
+{
+  const char *otherType = [aNumber objCType];
+
+  if (isFloatType([self objCType]) || isFloatType(otherType))
+    {
+      double a = [self doubleValue];
+      double b = [aNumber doubleValue];
+
+      if (a < b)
+        return NSOrderedAscending;
+      return a > b ? NSOrderedDescending : NSOrderedSame;
+    }
+  else
+    {
+      long long a = [self longLongValue];
+
+      /* A CFNumber holds at most a signed 64-bit integer: an unsigned one
+         beyond that range is larger than it. */
+      if (otherType != NULL && *otherType == 'Q'
+          && [aNumber unsignedLongLongValue] > (unsigned long long)LLONG_MAX)
+        return NSOrderedAscending;
+      long long b = [aNumber longLongValue];
+
+      if (a < b)
+        return NSOrderedAscending;
+      return a > b ? NSOrderedDescending : NSOrderedSame;
+    }
 }
 
 @end
