@@ -172,22 +172,52 @@ static NSStringEncoding *nsencodings = NULL;
   return self;
 }
 
+/* NSString makes these with a GSMutableString, so they are made here with
+   CF strings, to keep the results bridged. */
 - (NSString*)stringByReplacingOccurrencesOfString: (NSString*)replace
                                        withString: (NSString*)by
                                           options: (NSStringCompareOptions)opts
                                             range: (NSRange)searchRange
 {
-  // GNUstep's NSString uses GSMutableStringClass here
-  // so we cannot use the base implementation (it would break the bridging)
-  return nil; // FIXME
+  CFMutableStringRef str;
+  CFStringRef result;
+
+  if (replace == nil)
+    [NSException raise: NSInvalidArgumentException
+                format: @"%@ nil search string", NSStringFromSelector (_cmd)];
+  if (by == nil)
+    [NSException raise: NSInvalidArgumentException
+                format: @"%@ nil replace string", NSStringFromSelector (_cmd)];
+  if (NSMaxRange (searchRange) > [self length])
+    [NSException raise: NSRangeException
+                format: @"%@ range out of bounds", NSStringFromSelector (_cmd)];
+
+  str = CFStringCreateMutableCopy (NULL, 0, (CFStringRef) self);
+  CFStringFindAndReplace (str, (CFStringRef) replace, (CFStringRef) by,
+                          CFRangeMake (searchRange.location,
+                                       searchRange.length),
+                          (CFStringCompareFlags) opts);
+  result = CFStringCreateCopy (NULL, str);
+  CFRelease (str);
+  return AUTORELEASE((NSString *) result);
 }
 
 - (NSString*) stringByReplacingCharactersInRange: (NSRange)aRange 
-                                      withString: (NSString*)by;
+                                      withString: (NSString*)by
 {
-  // GNUstep's NSString uses GSMutableStringClass here
-  // so we cannot use the base implementation (it would break the bridging)
-  return nil; // FIXME
+  CFMutableStringRef str;
+  CFStringRef result;
+
+  if (NSMaxRange (aRange) > [self length])
+    [NSException raise: NSRangeException
+                format: @"%@ range out of bounds", NSStringFromSelector (_cmd)];
+
+  str = CFStringCreateMutableCopy (NULL, 0, (CFStringRef) self);
+  CFStringReplace (str, CFRangeMake (aRange.location, aRange.length),
+                   by == nil ? CFSTR ("") : (CFStringRef) by);
+  result = CFStringCreateCopy (NULL, str);
+  CFRelease (str);
+  return AUTORELEASE((NSString *) result);
 }
 
 - (NSUInteger) length
@@ -225,7 +255,7 @@ static NSStringEncoding *nsencodings = NULL;
   if (!CFStringFindCharacterFromSet ((CFStringRef) self,
                                      (CFCharacterSetRef)aSet, cfRange,
                                      (CFStringCompareFlags) mask, &ret))
-    ret = CFRangeMake (kCFNotFound, 0);
+    return NSMakeRange (NSNotFound, 0);   /* not CF's kCFNotFound, -1 */
   
   return NSMakeRange (ret.location, ret.length);
 }
@@ -242,7 +272,7 @@ static NSStringEncoding *nsencodings = NULL;
                                          (CFStringRef) aString, cfRange,
                                          (CFStringCompareFlags) mask,
                                          (CFLocaleRef) locale, &ret))
-    ret = CFRangeMake (kCFNotFound, 0);
+    return NSMakeRange (NSNotFound, 0);   /* not CF's kCFNotFound, -1 */
   
   return NSMakeRange (ret.location, ret.length);
 }
@@ -352,11 +382,25 @@ static NSStringEncoding *nsencodings = NULL;
          allowLossyConversion: (BOOL) flag
 {
   CFStringEncoding enc = CFStringConvertNSStringEncodingToEncoding (encoding);
-  CFDataRef data = CFStringCreateExternalRepresentation (NULL,
-                                                         (CFStringRef) self,
-                                                         enc, flag ? '?' : 0);
+  CFRange range = CFRangeMake (0, CFStringGetLength ((CFStringRef) self));
+  UInt8 lossByte = flag ? '?' : 0;
+  /* As NSString, a byte order mark only for NSUnicodeStringEncoding: an
+     external representation would start UTF-8 with one too. */
+  Boolean bom = (encoding == NSUnicodeStringEncoding);
+  CFIndex length = 0;
+  NSMutableData *data;
 
-  return (NSData*)AUTORELEASE((NSData *) data);
+  if (range.length == 0)
+    return [NSData data];
+  if (CFStringGetBytes ((CFStringRef) self, range, enc, lossByte, bom,
+                        NULL, 0, &length) != range.length)
+    return nil;
+  /* CFStringGetBytes leaves room for a terminating byte. */
+  data = [NSMutableData dataWithLength: length + 1];
+  CFStringGetBytes ((CFStringRef) self, range, enc, lossByte, bom,
+                    [data mutableBytes], length + 1, &length);
+  [data setLength: length];
+  return data;
 }
 
 
