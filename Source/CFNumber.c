@@ -191,17 +191,31 @@ CFNumberHash (CFTypeRef cf)
   return hash;
 }
 
+/* As NSNumber describes itself: floats with 7 digits, doubles with 16,
+   and integers in full. */
 static CFStringRef
 CFNumberCopyFormattingDesc (CFTypeRef cf, CFDictionaryRef formatOptions)
 {
-  CFNumberFormatterRef fmt;
-  CFStringRef str;
-  
-  fmt = CFNumberFormatterCreate (NULL, NULL, kCFNumberFormatterNoStyle);
-  str = CFNumberFormatterCreateStringWithNumber (NULL, NULL, cf);
-  
-  CFRelease (fmt);
-  return str;
+  CFNumberRef num = (CFNumberRef) cf;
+
+  if (CFNumberIsFloatType (num))
+    {
+      double value;
+
+      CFNumberGetValue (num, kCFNumberDoubleType, &value);
+      return CFStringCreateWithFormat (NULL, formatOptions,
+        CFNumberGetType (num) == kCFNumberFloat32Type
+          || CFNumberGetType (num) == kCFNumberFloatType
+          ? CFSTR ("%0.7g") : CFSTR ("%0.16g"), value);
+    }
+  else
+    {
+      long long value;
+
+      CFNumberGetValue (num, kCFNumberLongLongType, &value);
+      return CFStringCreateWithFormat (NULL, formatOptions, CFSTR ("%lld"),
+                                       value);
+    }
 }
 
 static CFRuntimeClass CFNumberClass =

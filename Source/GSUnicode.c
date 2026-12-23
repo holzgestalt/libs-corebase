@@ -37,6 +37,11 @@
 #include "GSPrivate.h"
 #include "GSMemory.h"
 
+#include <locale.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
 #if defined(HAVE_UNICODE_UCNV_H)
 #include <unicode/ucnv.h>
 #endif
@@ -1640,6 +1645,79 @@ static const CFIndex nan_inf_string_len = 3;
  * -- Stefan
  */
 
+/* Writes a finite floating point number as printf does, with a full stop
+   as the decimal point whatever the C locale is: CF formats numbers for
+   no locale unless the format options name one. */
+static CFIndex
+_write_floating (UniChar *obuf, UniChar *obuf_end, UniChar type,
+                 Boolean is_long, long double value, Boolean show_sign,
+                 Boolean show_space, Boolean alternate, Boolean left_align,
+                 Boolean pad_zeros, int width, int prec)
+{
+  char spec[16];
+  char small[128];
+  char *out = small;
+  char *p = spec;
+  const char *point;
+  size_t point_len;
+  int len;
+  CFIndex written = 0;
+  int i;
+
+  *p++ = '%';
+  if (left_align)
+    *p++ = '-';
+  if (show_sign)
+    *p++ = '+';
+  if (show_space)
+    *p++ = ' ';
+  if (alternate)
+    *p++ = '#';
+  if (pad_zeros)
+    *p++ = '0';
+  *p++ = '*';
+  *p++ = '.';
+  *p++ = '*';                   /* a negative precision is no precision */
+  if (is_long)
+    *p++ = 'L';
+  *p++ = (char) type;
+  *p = '\0';
+
+  len = is_long ? snprintf (small, sizeof (small), spec, width, prec, value)
+    : snprintf (small, sizeof (small), spec, width, prec, (double) value);
+  if (len < 0)
+    return -1;
+  if ((size_t) len >= sizeof (small))
+    {
+      out = malloc (len + 1);
+      if (out == NULL)
+        return -1;
+      if (is_long)
+        snprintf (out, len + 1, spec, width, prec, value);
+      else
+        snprintf (out, len + 1, spec, width, prec, (double) value);
+    }
+
+  point = localeconv ()->decimal_point;
+  point_len = point != NULL ? strlen (point) : 0;
+  for (i = 0; i < len; i++)
+    {
+      if (point_len > 0 && strncmp (out + i, point, point_len) == 0
+          && !(point_len == 1 && *point == '.'))
+        {
+          written += _write_char (obuf + written, obuf_end, '.');
+          i += point_len - 1;
+        }
+      else
+        {
+          written += _write_char (obuf + written, obuf_end, out[i]);
+        }
+    }
+  if (out != small)
+    free (out);
+  return written;
+}
+
 CFIndex
 GSUnicodeFormatWithArguments (UniChar * __restrict__ s, CFIndex n,
                               CFTypeRef locale,
@@ -2130,7 +2208,15 @@ GSUnicodeFormatWithArguments (UniChar * __restrict__ s, CFIndex n,
           }
         else
           {
-            string = NULL;
+            CFIndex written = _write_floating (obuf, obuf_end, type, true,
+                                               ldbl_number, show_sign,
+                                               show_space, alternate,
+                                               left_align, pad_zeros,
+                                               width, prec);
+            if (written < 0)
+              goto handle_error;
+            obuf += written;
+            continue;
           }
 
         goto fmt_double_parts;
@@ -2160,8 +2246,15 @@ GSUnicodeFormatWithArguments (UniChar * __restrict__ s, CFIndex n,
           }
         else
           {
-            /* FIXME */
-            string = NULL;
+            CFIndex written = _write_floating (obuf, obuf_end, type, false,
+                                               dbl_number, show_sign,
+                                               show_space, alternate,
+                                               left_align, pad_zeros,
+                                               width, prec);
+            if (written < 0)
+              goto handle_error;
+            obuf += written;
+            continue;
           }
       }
 
