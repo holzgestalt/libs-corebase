@@ -148,6 +148,7 @@ CFStringFindWithOptionsAndLocale (CFStringRef str,
   UCollator *ucol;
   UStringSearch *usrch;
   UErrorCode err = U_ZERO_ERROR;
+  Boolean found;
   
   if (rangeToSearch.length == 0)
     return false;
@@ -193,52 +194,45 @@ CFStringFindWithOptionsAndLocale (CFStringRef str,
         }
     }
 
+  /* Every way out closes the search and the collator and frees both
+     buffers: a search that found nothing used to keep all four, a few
+     dozen kilobytes each time. */
+  found = false;
   ucol = CFStringICUCollatorOpen (searchOptions, locale);
   usrch = usearch_openFromCollator (text, textLength, pattern, patternLength,
                                     ucol, NULL, &err);
-  if (U_FAILURE(err))
-    return false;
-  
-  if (searchOptions & kCFCompareBackwards)
+  if (U_SUCCESS(err))
     {
-      start = usearch_last (usrch, &err);
-    }
-  else
-    {
-      start = usearch_first (usrch, &err);
-    }
-  if (start == USEARCH_DONE)
-    {
-      CFAllocatorDeallocate (alloc, pattern);
-      CFAllocatorDeallocate (alloc, text);
-      return false;
-    }
-  end = usearch_getMatchedLength (usrch);
-  if (searchOptions & kCFCompareAnchored)
-    {
-      Boolean anchored;
       if (searchOptions & kCFCompareBackwards)
-        anchored = (start + end == patternLength);
+        start = usearch_last (usrch, &err);
       else
-        anchored = (start == 0);
-      if (!anchored)
+        start = usearch_first (usrch, &err);
+      if (U_SUCCESS(err) && start != USEARCH_DONE)
         {
-          usearch_close (usrch);
-          CFStringICUCollatorClose (ucol);
-          CFAllocatorDeallocate (alloc, pattern);
-          CFAllocatorDeallocate (alloc, text);
-          return false;
+          end = usearch_getMatchedLength (usrch);
+          if (searchOptions & kCFCompareAnchored)
+            {
+              if (searchOptions & kCFCompareBackwards)
+                found = (start + end == patternLength);
+              else
+                found = (start == 0);
+            }
+          else
+            {
+              found = true;
+            }
         }
     }
-  usearch_close (usrch);
-  CFStringICUCollatorClose (ucol);
-  
-  if (result)
-    *result = CFRangeMake (start + rangeToSearch.location, end);
-  
+  if (usrch != NULL)
+    usearch_close (usrch);
+  if (ucol != NULL)
+    CFStringICUCollatorClose (ucol);
   CFAllocatorDeallocate (alloc, pattern);
   CFAllocatorDeallocate (alloc, text);
-  return true;
+
+  if (found && result)
+    *result = CFRangeMake (start + rangeToSearch.location, end);
+  return found;
 }
 
 Boolean
