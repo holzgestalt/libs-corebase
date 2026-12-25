@@ -131,6 +131,91 @@ CFStringFindWithOptions (CFStringRef str, CFStringRef stringToFind,
     rangeToSearch, searchOptions, NULL, result);
 }
 
+/* The options that need a collator to compare characters.  Without them a
+   search is literal: it compares UTF-16 code units, folding their case if
+   it is asked to, as CF does on macOS. */
+#define kCFCompareNeedsCollator (kCFCompareNonliteral | kCFCompareLocalized \
+  | kCFCompareDiacriticInsensitive | kCFCompareWidthInsensitive)
+
+CF_INLINE Boolean
+CFStringUnitsEqual (UniChar a, UniChar b, Boolean foldCase)
+{
+  if (a == b)
+    return true;
+  if (foldCase)
+    return u_foldCase (a, U_FOLD_CASE_DEFAULT)
+      == u_foldCase (b, U_FOLD_CASE_DEFAULT);
+  return false;
+}
+
+/* A literal search, without ICU: opening a collator and a string search for
+   every call costs far more than comparing the characters of the short
+   strings most searches are about. */
+static Boolean
+CFStringFindLiteral (CFStringRef str, CFStringRef stringToFind,
+                     CFRange rangeToSearch, CFStringCompareFlags searchOptions,
+                     CFRange *result)
+{
+  UniChar textBuffer[256];
+  UniChar findBuffer[64];
+  UniChar *text = textBuffer;
+  UniChar *find = findBuffer;
+  CFIndex textLength = rangeToSearch.length;
+  CFIndex findLength = CFStringGetLength (stringToFind);
+  Boolean foldCase = (searchOptions & kCFCompareCaseInsensitive) != 0;
+  Boolean backwards = (searchOptions & kCFCompareBackwards) != 0;
+  Boolean anchored = (searchOptions & kCFCompareAnchored) != 0;
+  CFAllocatorRef alloc = NULL;
+  CFIndex last;
+  CFIndex i;
+  CFIndex step;
+  CFIndex found = kCFNotFound;
+
+  if (findLength == 0 || findLength > textLength)
+    return false;
+  if (textLength > (CFIndex)(sizeof (textBuffer) / sizeof (UniChar))
+      || findLength > (CFIndex)(sizeof (findBuffer) / sizeof (UniChar)))
+    alloc = CFAllocatorGetDefault ();
+  if (textLength > (CFIndex)(sizeof (textBuffer) / sizeof (UniChar)))
+    text = CFAllocatorAllocate (alloc, textLength * sizeof (UniChar), 0);
+  if (findLength > (CFIndex)(sizeof (findBuffer) / sizeof (UniChar)))
+    find = CFAllocatorAllocate (alloc, findLength * sizeof (UniChar), 0);
+  CFStringGetCharacters (str, rangeToSearch, text);
+  CFStringGetCharacters (stringToFind, CFRangeMake (0, findLength), find);
+
+  /* The positions a match can start at, in the order they are tried.  An
+     anchored search tries only the first of them: the start of the range,
+     or for a backwards search the position that ends at its end. */
+  last = textLength - findLength;
+  i = backwards ? last : 0;
+  step = backwards ? -1 : 1;
+  for (; i >= 0 && i <= last; i += step)
+    {
+      CFIndex j = 0;
+
+      while (j < findLength
+             && CFStringUnitsEqual (text[i + j], find[j], foldCase))
+        j++;
+      if (j == findLength)
+        {
+          found = i;
+          break;
+        }
+      if (anchored)
+        break;
+    }
+
+  if (text != textBuffer)
+    CFAllocatorDeallocate (alloc, text);
+  if (find != findBuffer)
+    CFAllocatorDeallocate (alloc, find);
+  if (found == kCFNotFound)
+    return false;
+  if (result)
+    *result = CFRangeMake (rangeToSearch.location + found, findLength);
+  return true;
+}
+
 Boolean
 CFStringFindWithOptionsAndLocale (CFStringRef str,
                                   CFStringRef stringToFind,
@@ -150,8 +235,11 @@ CFStringFindWithOptionsAndLocale (CFStringRef str,
   UErrorCode err = U_ZERO_ERROR;
   Boolean found;
   
-  if (rangeToSearch.length == 0)
+  if (rangeToSearch.length <= 0)
     return false;
+  if ((searchOptions & kCFCompareNeedsCollator) == 0)
+    return CFStringFindLiteral (str, stringToFind, rangeToSearch,
+                                searchOptions, result);
   
   alloc = CFAllocatorGetDefault ();
   textLength = CFStringGetLength (stringToFind);
